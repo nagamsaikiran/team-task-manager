@@ -12,6 +12,10 @@ node_modules/
 dist/
 .angular/
 
+# Visual Studio
+.vs/
+*.user
+
 # OS
 .DS_Store
 *.log
