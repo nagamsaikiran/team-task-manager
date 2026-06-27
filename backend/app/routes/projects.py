@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -37,10 +37,21 @@ def create_project(payload: ProjectCreate, db: Session = Depends(get_db), curren
     return project
 
 @router.get("/", response_model=List[ProjectOut])
-def list_projects(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def list_projects(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+):
     memberships = db.query(ProjectMember).filter(ProjectMember.user_id == current_user.id).all()
     project_ids = [m.project_id for m in memberships]
-    return db.query(Project).filter(Project.id.in_(project_ids)).all()
+    return (
+        db.query(Project)
+        .filter(Project.id.in_(project_ids))
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
 @router.get("/{project_id}", response_model=ProjectOut)
 def get_project(project_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
 
+
 class Project(Base):
     __tablename__ = "projects"
 
@@ -13,5 +14,10 @@ class Project(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     owner = relationship("User", back_populates="projects")
-    members = relationship("ProjectMember", back_populates="project")
-    tasks = relationship("Task", back_populates="project")
+    # Deleting a project removes its members and tasks (no orphan rows / FK errors).
+    members = relationship(
+        "ProjectMember", back_populates="project", cascade="all, delete-orphan"
+    )
+    tasks = relationship(
+        "Task", back_populates="project", cascade="all, delete-orphan"
+    )
